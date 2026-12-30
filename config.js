@@ -11,7 +11,8 @@ window.KAZOKU_CONFIG = {
     appId: ""
   },
 
-  // 画像の読み取り（任意）。使うときだけ true にします。先に「設定手順.md」の5を読んでください。
+  // 画像の読み取りは、設定なしで端末の中だけで行います。false のままで使えます。
+  // GoogleのAIに送って読み取る方法に変えるときだけ true にします（先に「設定手順.md」の5を読む）。
   readImages: false,
   aiModel: "gemini-3.8-flash",
   recaptchaKey: ""

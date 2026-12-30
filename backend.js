@@ -10,7 +10,7 @@
   const css = document.createElement('style');
   css.textContent = `#kzbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px max(3vw,16px);font-size:14px;background:var(--soft)}
 #kzbar span{flex:1 1 220px;overflow-wrap:anywhere}#kzbar button{font-size:14px}#kzbar:empty{display:none}
-html.kzwait #note{display:none}${C.readImages && shared ? '' : '#impB{display:none!important}'}`;
+html.kzwait #note{display:none}`;
   document.head.append(css);
   const bar = document.createElement('div');
   bar.id = 'kzbar'; bar.setAttribute('role', 'status');
@@ -187,6 +187,13 @@ html.kzwait #note{display:none}${C.readImages && shared ? '' : '#impB{display:no
     }
   });
 
+  /* 端末の中だけで読み取る（ふだんはこちら。ocr.js） */
+  const local = Object.assign(() => {}, { local: true, limits: async () => ({ images: { maxCount: 5 } }),
+    json: async (_, { images, signal } = {}) => Promise.race([
+      KAZOKU_OCR.read([...images]).catch(e => { throw e?.code ? e : { code: 'upstream_error' }; }),
+      new Promise((_, no) => signal?.addEventListener('abort', () => no({ code: 'cancelled' })))
+    ]) });
+
   /* ---------- index.html へ渡す ---------- */
   const files = { save: async ({ filename, data }) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
@@ -201,7 +208,7 @@ html.kzwait #note{display:none}${C.readImages && shared ? '' : '#impB{display:no
     const { db, role } = await start();
     if (name === 'db') return db;
     if (name === 'user') return { canEdit: async () => role === 'editor' };
-    if (name === 'sample') return C.readImages && shared && role === 'editor' ? reader : null;
+    if (name === 'sample') return role !== 'editor' ? null : C.readImages && shared ? reader : local;
     return null;
   } };
 })();

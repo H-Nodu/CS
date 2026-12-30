@@ -77,6 +77,7 @@ form,.st{display:grid;gap:14px}label.f,.f{display:grid;gap:4px;font-size:15px}.t
 .cam{position:relative;display:none;border-radius:14px;padding:14px;text-align:center;cursor:pointer;background:var(--btn);color:var(--btnink)}.cam .sub{color:inherit}.cam:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 @media(any-pointer:coarse){.cam{display:block}}
 .vh{position:absolute;width:1px;height:1px;opacity:0}
+#pv{position:sticky;top:-20px;z-index:2;background:var(--bg);padding:8px 0;margin-top:8px}#pvb{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:10px}#pvb img{display:block;width:100%}#pvb.big img{width:220%}#pv button{margin-top:6px}
 #thumbs img{height:110px;border-radius:8px;border:1px solid var(--line)}
 .r{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
 .r .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-top:6px}.r .x{color:var(--red)}
@@ -112,16 +113,17 @@ form,.st{display:grid;gap:14px}label.f,.f{display:grid;gap:4px;font-size:15px}.t
   <label class="drop" id="drop"><b>スクリーンショットや写真を選ぶ</b><br><span class="sub">ドラッグや貼り付けでも入れられます。複数枚もOKです。</span><input class="vh" type="file" id="i_file" accept="image/png,image/jpeg,image/webp" multiple></label>
   <label class="cam" id="cam"><b>カメラで撮る</b><br><span class="sub">プリントや予定表、別のスマホの画面をその場で撮影</span><input class="vh" type="file" id="i_cam" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
   <div id="thumbs" class="row"></div>
-  <p class="sub">画像はGoogleのAI（Gemini）に送って読み取ります。無料枠では、送った画像がGoogleのサービス改善に使われることがあります。名前などは隠してください。</p>
+  <p class="sub" id="i_priv">画像はGoogleのAI（Gemini）に送って読み取ります。無料枠では、送った画像がGoogleのサービス改善に使われることがあります。名前などは隠してください。</p>
   <p class="err" id="imE" role="alert"></p><p id="imP" role="status" hidden></p>
   <div class="row end"><button type="button" id="imX">やめる</button><button type="button" class="main" id="imGo" disabled>読み取る</button></div>
  </div>
- <div id="im2" hidden><p id="imSum"></p><p class="sub">読み間違いがないか、元の画面と見比べてください。チェックした予定だけ登録します。</p><div id="rows"></div>
+ <div id="im2" hidden><p id="imSum"></p><p class="sub">読み間違いがないか、元の画面と見比べてください。チェックした予定だけ登録します。</p><div id="pv"><div id="pvb" tabindex="0" aria-label="取り込んだ画像"></div><button type="button" id="pvz">写真を拡大</button></div><div id="rows"></div><button type="button" id="rowA">予定を1行足す</button>
   <div id="missF" hidden><h3>画像に見当たらない予定</h3><p class="sub">前に登録したけれど、今回の画像にはありません。なくなった予定ならチェックすると消します。</p><div id="miss"></div></div>
   <p class="err" id="imE2" role="alert"></p>
   <div class="row end" style="padding-top:12px"><button type="button" id="imBack">画像を選び直す</button><button type="button" class="main" id="imS">登録する</button></div></div>
 </dialog>
 <script src="config.js"></script>
+<script src="ocr.js"></script>
 <script src="backend.js"></script>
 <div id="toast" role="status" hidden><span></span><button>元に戻す</button></div>
 <script>
@@ -290,7 +292,7 @@ function openIm(v){$('i_who').innerHTML=people.map(p=>`<option value="${esc(p.id
  $('i_who').value=v?v.who:people.some(p=>p.id===LS.get('who'))?LS.get('who'):people[0]?.id||'';$('i_src').value=v?v.src:LS.get('src','明光義塾');swz('i_color',v?v.color:LS.get('icol',''));
  files=[];imp=v||null;thumbs();$('imE').textContent='';$('imP').hidden=true;step(!!v);if(v)drawRows();$('imD').showModal();ready()}
 const step=b=>{$('im1').hidden=b;$('im2').hidden=!b};
-async function ready(){if(sample)return;sample=window.claude?.use?await claude.use('sample').catch(()=>null):null;const l=sample&&await sample.limits().catch(()=>null);if(!l?.images){sample=null;$('imE').textContent='この画面では画像の読み取りを使えません。設定を確認してください。'}else maxN=l.images.maxCount;thumbs()}
+async function ready(){if(sample)return;sample=window.claude?.use?await claude.use('sample').catch(()=>null):null;const l=sample&&await sample.limits().catch(()=>null);$('i_priv').textContent=sample?.local?'写真は、この端末の中だけで読み取ります。どこにも送りません。はじめて使うときだけ、読み取り用の部品（約6MB）を読み込みます。読み間違いがあるので、登録する前に写真と見比べてください。':$('i_priv').textContent;if(!l?.images){sample=null;$('imE').textContent='この画面では画像の読み取りを使えません。設定を確認してください。'}else maxN=l.images.maxCount;thumbs()}
 function thumbs(){for(const i of $('thumbs').querySelectorAll('img'))URL.revokeObjectURL(i.src);$('thumbs').replaceChildren(...files.map(f=>{const i=new Image;i.src=URL.createObjectURL(f);i.alt=f.name||'選んだ画像';return i}),...(files.length?[Object.assign(document.createElement('button'),{textContent:'画像を外す',onclick(){files=[];thumbs()}})]:[]));$('imGo').disabled=!files.length||!sample||!!ctl}
 function take(l){const g=[...l].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));$('imE').textContent=g.length<l.length?'PNG・JPEG・WebPの画像を選んでください。':'';files=files.concat(g);if(files.length>maxN){files=files.slice(0,maxN);$('imE').textContent=`一度に読み取れるのは${maxN}枚までです。`}thumbs()}
 $('i_file').onchange=e=>{take(e.target.files);e.target.value=''};
@@ -314,12 +316,16 @@ $('imGo').onclick=async()=>{const s=src();ctl=new AbortController();const my=ctl
 予定がなければ {"events":[]}。`;
  try{const r=await sample.json(pr,{images:files,signal:my.signal,cache:false}),seen=new Set;
   const ev=(Array.isArray(r?.events)?r.events:[]).map(x=>{const t=v=>{v=String(v||'').replace(/^(\d):/,'0$1:');return isT(v)?v:''};return{date:isD(x.date)?x.date:'',start:t(x.start),end:t(x.end),title:String(x.title||s||'予定').slice(0,80),place:String(x.place||'').slice(0,100),memo:String(x.memo||'').slice(0,1000),unsure:!!x.unsure||!isD(x.date),cancelled:!!x.cancelled}}).filter(x=>{const k=x.date+x.start+x.title;return!seen.has(k)&&seen.add(k)}).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  if(!ev.length)$('imE').textContent='予定が見つかりませんでした。予定の日付と時間が写っている画像で試してください。';
-  else{const color=$('i_color').dataset.v;imp={who:who(),src:s,color,ev,del:[]};LS.set('icol',color);LS.set('who',who());LS.set('src',s);const m=match();ev.forEach((r,i)=>r.on=m.st[i].k!=='same'&&!!r.date&&!r.cancelled);step(true);drawRows()}}
- catch(e){if(e?.code!=='cancelled')$('imE').textContent=({not_granted:'画像の読み取りが許可されませんでした。設定手順の5（App Check）を確認してください。',rate_limited:'利用上限か、混み合っているため読み取れません。時間をおいて試してください。',image_rejected:'この画像は読み取れません。別の画像で試してください。',session_expired:'ログインし直してください。',invalid_json:'うまく読み取れませんでした。もう一度「読み取る」を押すか、枚数を減らしてください。'})[e?.code]||'読み取れませんでした。もう一度試してください。'}
+  if(!ev.length&&sample.local)ev.push(blank());if(!ev.length)$('imE').textContent='予定が見つかりませんでした。予定の日付と時間が写っている画像で試してください。';
+  else{const color=$('i_color').dataset.v;imp={who:who(),src:s,color,ev,del:[]};LS.set('icol',color);LS.set('who',who());LS.set('src',s);const m=match();ev.forEach((r,i)=>r.on=m.st[i].k!=='same'&&(!!r.date||!!r.neu)&&!r.cancelled);photo();step(true);drawRows()}}
+ catch(e){if(e?.code!=='cancelled')$('imE').textContent=({not_granted:'画像の読み取りが許可されませんでした。設定手順の5（App Check）を確認してください。',rate_limited:'利用上限か、混み合っているため読み取れません。時間をおいて試してください。',image_rejected:'この画像は読み取れません。別の画像で試してください。',session_expired:'ログインし直してください。',ocr_load:'読み取り用の部品を読み込めませんでした。通信を確認して、もう一度試してください。',invalid_json:'うまく読み取れませんでした。もう一度「読み取る」を押すか、枚数を減らしてください。'})[e?.code]||'読み取れませんでした。もう一度試してください。'}
  clearInterval(iv);$('imP').hidden=true;if(ctl===my)ctl=null;thumbs()};
 /* 同じ画像を2人が同時に入れても同じIDになり、二重に登録されない */
 const key=s=>{let a=5381,b=52711;for(const c of s){const n=c.codePointAt(0);a=Math.imul(a,33)^n;b=Math.imul(b,31)+n|0}return'im'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const blank=()=>({date:'',start:'',end:'',title:src()||'',place:'',memo:'',unsure:false,cancelled:false,neu:true,on:true});
+function photo(){for(const i of $('pvb').querySelectorAll('img'))URL.revokeObjectURL(i.src);$('pvb').replaceChildren(...files.map(f=>{const i=new Image;i.src=URL.createObjectURL(f);i.alt='';return i}));$('pv').hidden=!files.length;$('pvb').classList.remove('big');$('pvz').textContent='写真を拡大'}
+$('pvz').onclick=()=>{$('pvz').textContent=$('pvb').classList.toggle('big')?'写真を元の大きさに':'写真を拡大'};
+$('rowA').onclick=()=>{const l=imp.ev.at(-1),b=blank();if(l){b.date=l.date;b.start=l.start;b.end=l.end}imp.ev.push(b);drawRows();$('rd_'+(imp.ev.length-1)).focus()};
 /* 登録済みの予定と照合 */
 function match(){const ds=imp.ev.map(r=>r.date).filter(isD).sort(),st=imp.ev.map(()=>({k:'new'}));if(!ds.length)return{st,miss:[]};
  const by=occ(ds[0],ds.at(-1),true),used=new Set,ok=o=>o.e.id+o.ds,mine=o=>!o.k&&(imp.who?o.e.people.includes(imp.who):!o.e.people.length);
@@ -327,7 +333,7 @@ function match(){const ds=imp.ev.map(r=>r.date).filter(isD).sort(),st=imp.ev.map
  for(const pass of[0,1])imp.ev.forEach((r,i)=>{if(st[i].o||!r.date)return;const o=(by[r.date]||[]).find(o=>mine(o)&&!used.has(ok(o))&&rel(o,r)&&(pass||(o.e.start===r.start)));if(o){used.add(ok(o));st[i]={k:r.cancelled?'cancel':o.e.start===r.start&&(o.e.end===r.end||!r.end)?'same':'chg',o}}});
  const miss=Object.values(by).flat().filter(o=>mine(o)&&imp.src&&o.e.src===imp.src&&!used.has(ok(o)));return{st,miss}}
 const label=(r,m)=>(r.cancelled?m.o?'お休み：登録済みの予定を消します':'お休み（登録しません）':m.k==='same'?'登録済み':m.k==='chg'?`時間の変更：前は ${tm(m.o.e)}`:'新しい予定')+(r.unsure?'　要確認':'');
-function drawRows(){const m=match();$('imSum').textContent=`${imp.ev.length}件の予定を読み取りました。`;
+function drawRows(){const m=match();const rn=imp.ev.filter(r=>!r.neu).length;$('imSum').textContent=rn?`${rn}件の予定を読み取りました。`:'予定を読み取れませんでした。写真を見ながら入れてください。';
  $('rows').innerHTML=imp.ev.map((r,i)=>`<div class="r"><input type="checkbox" id="rc_${i}" data-i="${i}" data-k="on" aria-label="登録する" ${r.on?'checked':''}><div><span class="sub" data-l="${i}"></span><div class="g"><input id="rt_${i}" data-i="${i}" data-k="title" aria-label="タイトル" value="${esc(r.title)}" maxlength="80"><input type="date" id="rd_${i}" data-i="${i}" data-k="date" aria-label="日付" value="${r.date}"><input type="time" id="rs_${i}" data-i="${i}" data-k="start" aria-label="開始" value="${r.start}"><input type="time" id="re_${i}" data-i="${i}" data-k="end" aria-label="終了" value="${r.end}"></div></div></div>`).join('');
  const mk=o=>o.e.id+'|'+o.ds;$('missF').hidden=!m.miss.length;$('miss').innerHTML=m.miss.map(o=>`<label class="r"><input type="checkbox" data-m="${esc(mk(o))}" ${imp.del.includes(mk(o))?'checked':''}><span>${md(o.d)} ${tm(o.e)}　${esc(o.e.title)}</span></label>`).join('');
  labels(m);$('imE2').textContent=''}
