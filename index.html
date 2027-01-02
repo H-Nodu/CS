@@ -59,15 +59,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:0 max(3vw
 .e{color:#fff;border-radius:4px;font-size:13px;line-height:19px;padding:0 4px;white-space:nowrap;overflow:hidden}
 .more{font-size:13px;line-height:16px;color:var(--sub)}
 .few .e{white-space:normal;overflow-wrap:anywhere;line-break:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;flex:none}
-@media(max-width:560px){main{padding-inline:6px}aside,#start{margin-inline:10px}.n small{display:none}.n{line-height:22px}.now b{min-width:22px}.d{padding:2px 1px;min-height:88px}.d .e{font-size:11px;line-height:15px;padding:0 2px;border-radius:3px}.d .e time{display:none}.d .e.two-c{padding-left:6px;background:linear-gradient(90deg,var(--p) 0 3px,#fff 3px 4px,var(--c) 4px)!important}.more{font-size:11px;line-height:14px}}
+@media(max-width:560px){main{padding-inline:6px}aside{margin-inline:10px}.n small{display:none}.n{line-height:22px}.now b{min-width:22px}.d{padding:2px 1px;min-height:88px}.d .e{font-size:11px;line-height:15px;padding:0 2px;border-radius:3px}.d .e time{display:none}.d .e.two-c{padding-left:6px;background:linear-gradient(90deg,var(--p) 0 3px,#fff 3px 4px,var(--c) 4px)!important}.more{font-size:11px;line-height:14px}}
 .wk{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:10px 0;min-height:64px}
 .wk>button{border:0;border-radius:10px;padding:0 6px;text-align:left;line-height:1.2}.wk>button b{font-size:24px}
 .it{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 6px}
 .it i{border-radius:6px}.it b{display:block;overflow-wrap:anywhere}.it:not(:disabled):hover{background:var(--soft)}.it:disabled{opacity:1}
 aside h2{font-size:24px;margin:4px 0 8px}aside>.sub{margin:8px 0}
-#start{background:var(--soft);border-radius:14px;padding:18px;margin-bottom:14px}#start h2{font-size:22px;margin-bottom:6px}#start button{margin-top:12px}
+
 </style>
-<main><section aria-label="カレンダー"><div id="start" hidden><h2>まず、家族を登録しましょう</h2><p>名前と色を決めると、予定が人ごとに色分けされます。</p><button class="main" id="startB">家族を登録する</button></div><div id="cal"></div></section>
+<main><section aria-label="カレンダー"><div id="cal"></div></section>
 <aside id="day"></aside></main>
 <input class="vh" type="file" id="bkF" accept="application/json,.json" tabindex="-1" aria-hidden="true">
 <style>
@@ -153,9 +153,9 @@ main{padding-bottom:60px!important}
   <p class="err" id="imE2" role="alert"></p>
   <div class="row end" style="padding-top:12px"><button type="button" id="imBack">画像を選び直す</button><button type="button" class="main" id="imS">登録する</button></div></div>
 </dialog>
-<script src="config.js?v=20270110"></script>
-<script src="ocr.js?v=20270110"></script>
-<script src="backend.js?v=20270110"></script>
+<script src="config.js?v=20270111"></script>
+<script src="ocr.js?v=20270111"></script>
+<script src="backend.js?v=20270111"></script>
 <div id="toast" role="status" hidden><span></span><button>元に戻す</button></div>
 <script>
 {
@@ -202,7 +202,7 @@ function item(o){const e=o.e;return `<button class="it" style="${paint(e)}" data
 const cls=d=>{const w=D(d).getDay();return hol(D(d).getFullYear())[d]||w===0?'sun':w===6?'sat':''};
 function draw(){const s=D(sel),t=now(),foc=document.activeElement?.dataset?.d;
  $('vm').setAttribute('aria-pressed',view==='m');$('vw').setAttribute('aria-pressed',view==='w');
- $('edits').hidden=!can;$('bkS').hidden=!dl;$('start').hidden=!(can&&(mem||got.p)&&!people.length);
+ $('edits').hidden=!can;$('bkS').hidden=!dl;
  $('ppl').innerHTML=people.map(p=>`<button class="p" style="--c:${p.color}" aria-pressed="${!off.has(p.id)}" data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('');
  if(view==='m'){const y=s.getFullYear(),m=s.getMonth();$('ttl').textContent=`${y}年${m+1}月`;
   const f=iso(new Date(y,m,1-new Date(y,m,1).getDay(),12)),last=iso(new Date(y,m+1,0,12)),n=Math.ceil((diff(f,last)+1)/7)*7,by=occ(f,add(f,n-1));
@@ -457,7 +457,7 @@ $('imS').onclick=async()=>{if(busy)return;const E=s=>$('imE2').textContent=s,m=m
 /* 操作 */
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('today').onclick=()=>go(0);
 $('vm').onclick=()=>{view='m';LS.set('view',view);draw()};$('vw').onclick=()=>{view='w';LS.set('view',view);draw()};
-$('addB').onclick=()=>{const v=draft;draft=null;openEv(null,sel,v||undefined).then(()=>{if(v)$('e_hol').checked=v.hol;sync()})};$('impB').onclick=()=>openIm();$('startB').onclick=$('famB').onclick=openPp;
+$('addB').onclick=()=>{const v=draft;draft=null;openEv(null,sel,v||undefined).then(()=>{if(v)$('e_hol').checked=v.hol;sync()})};$('impB').onclick=()=>openIm();$('famB').onclick=openPp;
 /* 左上のメニュー。選ぶ・外を押す・Escで閉じ、登録画面を閉じたらメニューのボタンに戻る */
 const menu=(o,f)=>{$('menu').hidden=!o;$('menuB').setAttribute('aria-expanded',o);if(f)(o?$('addB'):$('menuB')).focus()};
 $('menuB').onclick=e=>menu($('menu').hidden,e.detail===0);
