@@ -25,6 +25,9 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 header{background:var(--top);padding:20px max(3vw,16px) 14px}
 header .in,main{max-width:1240px;margin:auto}
 #ttl{font-size:clamp(32px,5vw,48px);flex:1 1 220px;white-space:nowrap}
+.top{flex-wrap:nowrap;gap:12px}#edits{position:relative;flex:none}#menuB{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+#menu{position:absolute;left:0;top:56px;z-index:8;width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow-y:auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0005}
+#menu p{font-size:14px;color:var(--sub);padding:8px 10px 2px}#menu button{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 10px;min-height:52px}#menu button:hover,#menu button:focus-visible{background:var(--soft)}#menu b,#menu span{display:block;line-height:1.35}#menu span{font-size:14px;color:var(--sub)}
 .tools{justify-content:space-between;margin-top:12px}
 .sq{width:44px;padding:0;font-size:20px}
 .seg button{border-radius:0;margin-left:-1.5px}.seg button:first-child{border-radius:22px 0 0 22px}.seg button:last-child{border-radius:0 22px 22px 0}.seg{gap:0}
@@ -34,10 +37,11 @@ header .in,main{max-width:1240px;margin:auto}
 #note{padding:0 max(3vw,16px);max-width:1240px;margin:0 auto 8px}
 </style>
 <header><div class="in">
- <div class="row"><h1 id="ttl" aria-live="polite">カレンダー</h1>
-  <div class="row"><button class="sq" id="prev" aria-label="前へ">‹</button><button id="today">今日</button><button class="sq" id="next" aria-label="次へ">›</button></div></div>
+ <div class="row top"><div id="edits" hidden><button class="sq" id="menuB" aria-label="メニュー" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+   <div id="menu" hidden><p>予定を入れる</p><button id="addB"><b>予定を追加</b><span>1件ずつ入れる・くり返しもできる</span></button><button id="wkB"><b>週の予定をまとめて</b><span>毎週決まっている予定を一度に入れる</span></button><button id="impB"><b>画像から取り込む</b><span>画像・カメラ・PDFから読み取る</span></button><p>家族</p><button id="famB"><b>家族の登録・編集</b><span>名前を追加する、色を変える</span></button><p>バックアップ</p><button id="bkS"><b>バックアップを保存</b><span>予定と家族を1つのファイルに残す（非公開の内容も入ります）</span></button><button id="bkR"><b>バックアップから復元</b><span>消えた予定だけを戻す。今ある予定は変わりません</span></button></div></div>
+  <h1 id="ttl" aria-live="polite">カレンダー</h1></div>
  <div class="row tools"><div class="row seg"><button class="t" id="vm">月</button><button class="t" id="vw">週</button></div>
-  <div class="row" id="edits" hidden><button id="wkB">週の予定をまとめて</button><button id="impB">画像から取り込む</button><button class="main" id="addB">予定を追加</button></div></div>
+  <div class="row"><button class="sq" id="prev" aria-label="前へ">‹</button><button id="today">今日</button><button class="sq" id="next" aria-label="次へ">›</button></div></div>
 </div></header>
 <div id="ppl" class="row" aria-label="表示する人"></div>
 <p id="note" class="sub" role="status">読み込んでいます…</p>
@@ -65,7 +69,7 @@ aside h2{font-size:24px;margin:4px 0 8px}aside>.sub{margin:8px 0}
 </style>
 <main><section aria-label="カレンダー"><div id="start" hidden><h2>まず、家族を登録しましょう</h2><p>名前と色を決めると、予定が人ごとに色分けされます。</p><button class="main" id="startB">家族を登録する</button></div><div id="cal"></div></section>
 <aside id="day"></aside></main>
-<section id="bk" hidden><div class="row"><button id="bkS">予定の控えを保存</button><label>控えから戻す<input class="vh" type="file" id="bkF" accept="application/json,.json"></label></div><p class="sub">控えには、非公開にした予定の内容も入ります。戻すときは、消えた予定だけを足し、今ある予定は変えません。</p></section>
+<input class="vh" type="file" id="bkF" accept="application/json,.json" tabindex="-1" aria-hidden="true">
 <style>
 dialog{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:20px;overflow-y:auto}
 dialog::backdrop{background:#0009}dialog h2{font-size:24px;margin-bottom:14px}
@@ -89,7 +93,7 @@ form,.st{display:grid;gap:14px}label.f,.f{display:grid;gap:4px;font-size:15px}.t
 .sw button{width:44px;padding:0;border:4px solid var(--bg);background:var(--c);color:#fff}.sw .auto{width:auto;border:1.5px solid var(--line);background:none;color:inherit;padding:0 14px;margin-right:4px}.sw [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .warn{background:var(--soft);border-radius:12px;padding:12px 14px}.cfl>*:not(#cf,#evE,.end){display:none!important}
 #cf{display:grid;gap:14px}#cf label{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1.5px solid var(--line);border-radius:10px;margin-top:6px;overflow-wrap:anywhere;white-space:pre-wrap}#cf label:has(:checked){border-color:var(--ink);background:var(--soft)}
-#bk{max-width:1240px;margin:auto;padding:0 max(3vw,16px) 90px}main{padding-bottom:28px!important}#bk label{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid currentColor;border-radius:22px;padding:6px 16px;cursor:pointer;position:relative}#bk p{margin-top:8px}#bk label:focus-within{outline:3px solid var(--blue)}
+main{padding-bottom:60px!important}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:24px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}
 #toast button{border:0;text-decoration:underline;white-space:nowrap}
 </style>
@@ -149,9 +153,9 @@ form,.st{display:grid;gap:14px}label.f,.f{display:grid;gap:4px;font-size:15px}.t
   <p class="err" id="imE2" role="alert"></p>
   <div class="row end" style="padding-top:12px"><button type="button" id="imBack">画像を選び直す</button><button type="button" class="main" id="imS">登録する</button></div></div>
 </dialog>
-<script src="config.js?v=20270108"></script>
-<script src="ocr.js?v=20270108"></script>
-<script src="backend.js?v=20270108"></script>
+<script src="config.js?v=20270110"></script>
+<script src="ocr.js?v=20270110"></script>
+<script src="backend.js?v=20270110"></script>
 <div id="toast" role="status" hidden><span></span><button>元に戻す</button></div>
 <script>
 {
@@ -198,8 +202,8 @@ function item(o){const e=o.e;return `<button class="it" style="${paint(e)}" data
 const cls=d=>{const w=D(d).getDay();return hol(D(d).getFullYear())[d]||w===0?'sun':w===6?'sat':''};
 function draw(){const s=D(sel),t=now(),foc=document.activeElement?.dataset?.d;
  $('vm').setAttribute('aria-pressed',view==='m');$('vw').setAttribute('aria-pressed',view==='w');
- $('edits').hidden=!can;$('bk').hidden=!can||!(mem||got.e&&got.p)||!Object.keys(evs).length&&!mem&&!dl;$('bkS').hidden=!dl||!Object.keys(evs).length;$('start').hidden=!(can&&(mem||got.p)&&!people.length);
- $('ppl').innerHTML=people.map(p=>`<button class="p" style="--c:${p.color}" aria-pressed="${!off.has(p.id)}" data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('')+(can&&people.length?'<button id="ppB">家族を編集</button>':'');
+ $('edits').hidden=!can;$('bkS').hidden=!dl;$('start').hidden=!(can&&(mem||got.p)&&!people.length);
+ $('ppl').innerHTML=people.map(p=>`<button class="p" style="--c:${p.color}" aria-pressed="${!off.has(p.id)}" data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('');
  if(view==='m'){const y=s.getFullYear(),m=s.getMonth();$('ttl').textContent=`${y}年${m+1}月`;
   const f=iso(new Date(y,m,1-new Date(y,m,1).getDay(),12)),last=iso(new Date(y,m+1,0,12)),n=Math.ceil((diff(f,last)+1)/7)*7,by=occ(f,add(f,n-1));
   $('cal').innerHTML='<div class="wd">'+[...WD].map((w,i)=>`<span class="${i?i>5?'sat':'':'sun'}">${w}</span>`).join('')+'</div><div class="grid">'+Array.from({length:n},(_,i)=>{const d=add(f,i),l=by[d]||[],h=hol(D(d).getFullYear())[d];
@@ -343,13 +347,14 @@ $('ppS').onclick=async()=>{if(busy)return;const l=pd.filter(p=>p.name.trim()).ma
   for(const p of gone)if(Object.values(evs).some(e=>e.people.includes(p.id)))throw{t:`${p.name}さんの予定が新しく入ったため、外せません。`};
   if(mem)people=[...people.filter(q=>!gone.some(g=>g.id===q.id)&&!chg.some(g=>g.id===q.id)),...chg].sort((a,b)=>a.order-b.order);
   else{for(const p of chg){await lock();await db.doc('people/'+p.id).set({name:p.name,color:p.color,order:p.order})}for(const p of gone){await lock();await db.doc('people/'+p.id).delete()}}});$('ppD').close();draw()}catch(e){E(e.t||msg(e))}$('ppS').disabled=false};
-/* 控え */
+/* バックアップ */
 let dl=null;const today_=()=>now().replaceAll('-','');
-$('bkS').onclick=async()=>{const l=Object.values(evs);if(l.some(e=>e.pend))return toast('予定を読み込んでいます。少し待ってから、もう一度押してください。');
- try{await dl.save({filename:`kazoku-calendar-${today_()}.json`,data:JSON.stringify({app:'kazoku-calendar',v:1,saved:new Date().toISOString(),people,events:l},null,1)});toast(`${l.length}件の予定を控えに保存しました`)}catch(e){if(!/declin|cancel/.test(e?.code||''))toast('控えを保存できませんでした。もう一度試してください。')}};
-$('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;let j;try{j=JSON.parse(await f.text());if(j.app!=='kazoku-calendar'||!Array.isArray(j.events))throw 0}catch{return toast('このカレンダーの控えではないため、戻せません。')}
+$('bkR').onclick=()=>{if(!(mem||got.e&&got.p))return toast('予定を読み込んでいます。少し待ってから、もう一度押してください。');$('bkF').click()};
+$('bkS').onclick=async()=>{const l=Object.values(evs);if(!(mem||got.e&&got.p))return toast('予定を読み込んでいます。少し待ってから、もう一度押してください。');if(!l.length&&!people.length)return toast('まだ予定がありません。予定を入れてから保存してください。');if(l.some(e=>e.pend))return toast('予定を読み込んでいます。少し待ってから、もう一度押してください。');
+ try{await dl.save({filename:`kazoku-calendar-${today_()}.json`,data:JSON.stringify({app:'kazoku-calendar',v:1,saved:new Date().toISOString(),people,events:l},null,1)});toast(`${l.length}件の予定をバックアップに保存しました`)}catch(e){if(!/declin|cancel/.test(e?.code||''))toast('バックアップを保存できませんでした。もう一度試してください。')}};
+$('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;let j;try{j=JSON.parse(await f.text());if(j.app!=='kazoku-calendar'||!Array.isArray(j.events))throw 0}catch{return toast('このカレンダーのバックアップではないため、戻せません。')}
  const ok=x=>x&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id),pp=(Array.isArray(j.people)?j.people:[]).filter(p=>ok(p)&&p.name&&!people.some(q=>q.id===p.id)).map(p=>({id:p.id,name:String(p.name).slice(0,20),color:COL.includes(p.color)?p.color:COL[7],order:Number(p.order)||0})),ch=j.events.filter(x=>ok(x)&&isD(x.date)&&!evs[x.id]).map(x=>{const c=clean(x.id,x);c.skip=c.skip.filter(isD);return[x.id,c,null]});
- if(!pp.length&&!ch.length)return toast('控えの予定は、すべて今のカレンダーにあります。');toast('控えから戻しています…');
+ if(!pp.length&&!ch.length)return toast('バックアップの予定は、すべて今のカレンダーにあります。');toast('バックアップから戻しています…');
  try{if(pp.length)await locked(async()=>{if(mem)people=people.concat(pp);else for(const{id,...x}of pp){await lock();await db.doc('people/'+id).set(x)}});if(ch.length)await commit(ch,`${ch.length}件の予定を戻しました`);else toast('家族の登録を戻しました');draw()}catch(er){toast(msg(er))}};
 /* 取り込み */
 let imRun=0,files=[],sample,ctl=null,maxN=5;
@@ -452,8 +457,15 @@ $('imS').onclick=async()=>{if(busy)return;const E=s=>$('imE2').textContent=s,m=m
 /* 操作 */
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('today').onclick=()=>go(0);
 $('vm').onclick=()=>{view='m';LS.set('view',view);draw()};$('vw').onclick=()=>{view='w';LS.set('view',view);draw()};
-$('addB').onclick=()=>{const v=draft;draft=null;openEv(null,sel,v||undefined).then(()=>{if(v)$('e_hol').checked=v.hol;sync()})};$('impB').onclick=()=>openIm();$('startB').onclick=openPp;
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!==undefined)b.closest('dialog').close();else if(b.dataset.ev)openEv(b.dataset.ev,b.dataset.ds);else if(b.dataset.d){sel=b.dataset.d;draw()}else if(b.dataset.p){const p=b.dataset.p;off.has(p)?off.delete(p):off.add(p);LS.set('off',[...off]);draw()}else if(b.id==='ppB')openPp();else if(b.id==='dayAdd')openEv(null,sel)});
+$('addB').onclick=()=>{const v=draft;draft=null;openEv(null,sel,v||undefined).then(()=>{if(v)$('e_hol').checked=v.hol;sync()})};$('impB').onclick=()=>openIm();$('startB').onclick=$('famB').onclick=openPp;
+/* 左上のメニュー。選ぶ・外を押す・Escで閉じ、登録画面を閉じたらメニューのボタンに戻る */
+const menu=(o,f)=>{$('menu').hidden=!o;$('menuB').setAttribute('aria-expanded',o);if(f)(o?$('addB'):$('menuB')).focus()};
+$('menuB').onclick=e=>menu($('menu').hidden,e.detail===0);
+$('menu').addEventListener('click',e=>{if(e.target.closest('button')){$('menuB').focus({preventScroll:true});menu(false)}},true);
+document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!$('edits').contains(e.target))menu(false)});
+$('edits').onkeydown=e=>{if($('menu').hidden)return;const l=[...$('menu').querySelectorAll('button')],i=l.indexOf(document.activeElement);if(e.key==='Escape'){menu(false,true);e.stopPropagation()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus()}};
+$('edits').addEventListener('focusout',e=>{if(!$('menu').hidden&&e.relatedTarget&&!$('edits').contains(e.relatedTarget))menu(false)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!==undefined)b.closest('dialog').close();else if(b.dataset.ev)openEv(b.dataset.ev,b.dataset.ds);else if(b.dataset.d){sel=b.dataset.d;draw()}else if(b.dataset.p){const p=b.dataset.p;off.has(p)?off.delete(p):off.add(p);LS.set('off',[...off]);draw()}else if(b.id==='dayAdd')openEv(null,sel)});
 $('cal').onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!n||!e.target.dataset.d||view!=='m')return;e.preventDefault();sel=add(sel,n);draw();document.querySelector(`#cal [data-d="${sel}"]`)?.focus()};
 $('evD').addEventListener('close',()=>ed=null);
 /* 各画面の上に「戻る」と、下に「上へ」を付ける。戻るは、新しい予定なら入力の途中を残す */
@@ -461,8 +473,8 @@ for(const d of document.querySelectorAll('dialog')){const h=d.querySelector('h2'
  if(d.id!=='hoD')for(const e of d.querySelectorAll('.end')){const u=document.createElement('button');u.type='button';u.textContent='↑ 上へ';u.setAttribute('aria-label','画面の上へもどる');u.className='up';u.onclick=()=>{d.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});b.focus({preventScroll:true})};e.prepend(u)}
  const fit=()=>{for(const u of d.querySelectorAll('.up'))u.hidden=d.scrollHeight<d.clientHeight+40};new ResizeObserver(fit).observe(d);d.addEventListener('click',()=>requestAnimationFrame(fit));d.addEventListener('input',()=>requestAnimationFrame(fit));d.addEventListener('scroll',fit)}
 function goBack(d){if(d.id==='imD'&&!$('im2').hidden)return $('imBack').click();
- if(d.id==='evD'&&!ed?.id&&!ed?.cf){draft={...form(),start:$('e_start').value,end:$('e_end').value,all:$('e_all').checked,hol:$('e_hol').checked};if(draft.title||draft.memo||draft.place)toast('入力の途中を残しました。「予定を追加」で続きから入れられます');else draft=null}
- if(d.id==='wkD'){wkKeep=wr.some(w=>w.title.trim());if(wkKeep)toast('入力の途中を残しました。「週の予定をまとめて」で続きから入れられます')}
+ if(d.id==='evD'&&!ed?.id&&!ed?.cf){draft={...form(),start:$('e_start').value,end:$('e_end').value,all:$('e_all').checked,hol:$('e_hol').checked};if(draft.title||draft.memo||draft.place)toast('入力の途中を残しました。メニューの「予定を追加」で続きから入れられます');else draft=null}
+ if(d.id==='wkD'){wkKeep=wr.some(w=>w.title.trim());if(wkKeep)toast('入力の途中を残しました。メニューの「週の予定をまとめて」で続きから入れられます')}
  d.close()}
 /* 起動 */
 const hot=window.claude?.hot;

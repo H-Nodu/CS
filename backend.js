@@ -202,7 +202,7 @@ html.kzwait #note{display:none}`;
   let started;
   const start = () => started ??= shared
     ? fireDb().catch(() => { say('保存先につながりませんでした。config.js の値と通信を確認して、開き直してください。'); return new Promise(() => {}); })
-    : (say('お試し中（2027年1月版・スクリーンショットのボタンでカメラが起動します）：予定はこの端末のこのブラウザだけに保存されます。家族と共有するには config.js の設定が必要です。'), Promise.resolve({ db: localDb(), role: 'editor' }));
+    : (say('お試し中（2027年1月版・メニューからバックアップできます）：予定はこの端末のこのブラウザだけに保存されます。家族と共有するには config.js の設定が必要です。'), Promise.resolve({ db: localDb(), role: 'editor' }));
   window.claude = { use: async name => {
     if (name === 'downloads') return files;
     const { db, role } = await start();
